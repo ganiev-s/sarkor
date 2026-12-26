@@ -93,12 +93,33 @@ class LocationSerializer(serializers.Serializer):
         return attrs
 
 
+class TrackingCourierSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    trust_level = serializers.CharField()
+    phone = serializers.CharField()
+
+
+class TrackingLocationSerializer(serializers.Serializer):
+    latitude = serializers.FloatField()
+    longitude = serializers.FloatField()
+    accuracy = serializers.IntegerField(allow_null=True)
+    seconds_ago = serializers.IntegerField()
+
+
 class TrackingSerializer(serializers.Serializer):
     STATUS_NAMES = {
         Task.Status.OPEN: "searching_courier",
         Task.Status.ASSIGNED: "courier_assigned",
         Task.Status.IN_PROGRESS: "in_transit",
     }
+
+    status = serializers.CharField(help_text="searching_courier, courier_assigned or in_transit")
+    recipient_name = serializers.CharField()
+    deadline = serializers.DateTimeField()
+    picked_up_at = serializers.DateTimeField(allow_null=True)
+    courier = TrackingCourierSerializer(allow_null=True)
+    location = TrackingLocationSerializer(allow_null=True)
+    minutes_to_arrival = serializers.IntegerField(allow_null=True)
 
     def to_representation(self, delivery):
         task = delivery.task

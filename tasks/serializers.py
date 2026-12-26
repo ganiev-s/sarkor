@@ -27,6 +27,14 @@ class TaskUserSerializer(serializers.Serializer):
     trust_level = serializers.CharField()
 
 
+class TaskDeliverySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    declared_value = serializers.DecimalField(max_digits=10, decimal_places=2)
+    deadline = serializers.DateTimeField()
+    # Null for everyone except the customer and the courier.
+    to_address = serializers.CharField(allow_null=True)
+
+
 class TaskSerializer(serializers.ModelSerializer):
     category = CategorySerializer()
     district = DistrictSerializer()
@@ -34,6 +42,8 @@ class TaskSerializer(serializers.ModelSerializer):
     customer = TaskUserSerializer()
     executor = TaskUserSerializer(allow_null=True)
     responses_count = serializers.IntegerField(read_only=True)
+    # Null for tasks that are not deliveries.
+    delivery = TaskDeliverySerializer(read_only=True, allow_null=True)
     is_mine = serializers.SerializerMethodField()
 
     class Meta:
@@ -56,6 +66,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "customer",
             "executor",
             "responses_count",
+            "delivery",
             "is_mine",
             "created_at",
         ]
@@ -75,16 +86,8 @@ class TaskSerializer(serializers.ModelSerializer):
         else:
             for field in ("address", "latitude", "longitude"):
                 data[field] = None
-
-        if task.type == Task.Type.DELIVERY:
-            delivery = task.delivery
-            data["delivery"] = {
-                "id": delivery.id,
-                "declared_value": str(delivery.declared_value),
-                "deadline": delivery.deadline,
-            }
-            if task.is_participant(user):
-                data["delivery"]["to_address"] = delivery.to_address
+            if data["delivery"]:
+                data["delivery"]["to_address"] = None
 
         if not user.is_authenticated:
             self._hide_from_guest(task, data)
@@ -152,6 +155,16 @@ class TaskWriteSerializer(serializers.ModelSerializer):
 
 class ResponseExecutorSerializer(serializers.Serializer):
     """Executor card inside a response: trust level and what is missing in the profile."""
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    trust_level = serializers.CharField()
+    photo = serializers.URLField(allow_null=True)
+    rating = serializers.CharField()
+    reviews_count = serializers.IntegerField()
+    completed_count = serializers.IntegerField()
+    missing = serializers.ListField(child=serializers.CharField())
+    portfolio = serializers.ListField(child=serializers.URLField(), required=False)
 
     def _url(self, file):
         request = self.context.get("request")

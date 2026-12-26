@@ -73,6 +73,12 @@ class VacancyFilterSerializer(serializers.Serializer):
 
 
 class ApplicantSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    trust_level = serializers.CharField()
+    rating = serializers.CharField(allow_null=True)
+    completed_count = serializers.IntegerField()
+
     def to_representation(self, user):
         profile = getattr(user, "executor_profile", None)
         data = {
