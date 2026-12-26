@@ -106,6 +106,7 @@ def test_courier_does_not_see_pickup_code(delivery, courier):
 
     assert response.status_code == 200
     assert "pickup_code" not in response.data
+    assert "tracking_url" not in response.data
     assert response.data["recipient_phone"] == "+992905555555"
 
 

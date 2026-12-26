@@ -34,3 +34,6 @@ def test_nested_objects_are_described():
     assert "applicant" in components["Application"]["properties"]
     assert "executor" in components["Response"]["properties"]
     assert "location" in components["Tracking"]["properties"]
+    assert "pickup_code" in components["Delivery"]["properties"]
+    assert "tracking_url" in components["Delivery"]["properties"]
+    assert "tracking_url" not in components["Delivery"]["required"]

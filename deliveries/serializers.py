@@ -39,6 +39,8 @@ class DeliveryCreateSerializer(serializers.Serializer):
 class DeliverySerializer(serializers.ModelSerializer):
     task_id = serializers.IntegerField(read_only=True)
     status = serializers.CharField(source="task.status", read_only=True)
+    pickup_code = serializers.CharField(required=False, help_text="4 digits. Only the sender gets it.")
+    tracking_url = serializers.CharField(required=False, help_text="Only the sender gets it.")
 
     class Meta:
         model = Delivery
@@ -61,6 +63,8 @@ class DeliverySerializer(serializers.ModelSerializer):
             "handover_photo",
             "picked_up_at",
             "delivered_at",
+            "pickup_code",
+            "tracking_url",
         ]
 
     def to_representation(self, delivery):
@@ -69,8 +73,9 @@ class DeliverySerializer(serializers.ModelSerializer):
 
         # Only the sender sees the pickup code and the link to share with the recipient.
         if delivery.task.customer_id == user.id:
-            data["pickup_code"] = delivery.pickup_code
             data["tracking_url"] = tracking_url(delivery)
+        else:
+            data.pop("pickup_code")
         return data
 
 
