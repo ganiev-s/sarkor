@@ -243,4 +243,13 @@ def test_feed_shows_cargo_value_but_not_address(delivery):
 
     item = response.data["results"][0]
     assert item["delivery"]["declared_value"] == "100.00"
-    assert "to_address" not in item["delivery"]
+    assert item["delivery"]["to_address"] is None
+
+
+def test_ordinary_task_has_no_delivery(delivery):
+    task = delivery.task
+    ordinary = Task.objects.create(
+        customer=task.customer, category=task.category, district=task.district, description="Fix the tap"
+    )
+
+    assert client_for(task.customer).get(f"/api/v1/tasks/{ordinary.id}").data["delivery"] is None
