@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.http import Http404
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -86,7 +86,7 @@ class TrackView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "tracking"
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=TrackingSerializer)
     def get(self, request, token):
         delivery = (
             Delivery.objects.select_related("task__executor")
